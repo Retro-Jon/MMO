@@ -71,11 +71,11 @@ remote func _attack(weapon_name : String):
 					if target.armor <= 0:
 						score += 1
 						map_node._update_scores()
-					
-					_update_player()
 	
 	if energy < 0:
 		energy = 0
+	
+	_update_player()
 	pass
 
 remote func _request_mech_data(id : int):
