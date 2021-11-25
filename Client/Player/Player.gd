@@ -7,6 +7,7 @@ var is_player : bool = false
 var speed : float = 5
 
 func _ready():
+	set_process_input(false)
 	set_network_master(1)
 	if name == str(get_tree().get_network_unique_id()):
 		$SpringArm/Camera.current = true
@@ -15,12 +16,15 @@ func _ready():
 		rpc_id(1, "_request_mech_data", int(name))
 	else:
 		$SpringArm/Camera.queue_free()
+	
+	set_process_input(true)
 	pass
 
 var dir : Vector3 = Vector3(0, 0, 0)
 var previous_direction : Vector3 = Vector3(0, 0, 0)
-var target_pos : Vector3 = Vector3(0, 0, 0)
-var target_rot : Vector3 = Vector3(0, 0, 0)
+puppet var target_pos : Vector3 = Vector3(0, 0, 0)
+puppet var target_rot : Vector3 = Vector3(0, 0, 0)
+var new_rotation_speed : Vector3 = Vector3(0, 0, 0)
 
 var aim_limit : int = 0
 
@@ -28,19 +32,12 @@ func _input(event):
 	if is_player == true:
 		if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 			if abs(event.relative.x * Settings.MouseSensitivity) >= Settings.MouseSensitivity:
-				rpc_id(1, "_turn", -event.relative.x * Settings.MouseSensitivity)
+				new_rotation_speed.y = (-event.relative.x * Settings.MouseSensitivity)
 			if abs(event.relative.y * Settings.MouseSensitivity) >= Settings.MouseSensitivity:
-				$SpringArm.rotation_degrees.x -= event.relative.y * Settings.MouseSensitivity
-				
-				if $SpringArm.rotation_degrees.x < -aim_limit:
-					$SpringArm.rotation_degrees.x = -aim_limit
-				elif $SpringArm.rotation_degrees.x > aim_limit:
-					$SpringArm.rotation_degrees.x = aim_limit
-				
-				rpc_id(1, "_vertical_aim", $SpringArm.rotation_degrees.x)
+				new_rotation_speed.x = (-event.relative.y * Settings.MouseSensitivity)
 		
 		if event.is_action_pressed("Fire_1"):
-			rpc_id(1, "_attack", mech_data["weapon1"])
+			rpc_unreliable_id(1, "_attack", mech_data["weapon1"])
 	pass
 
 func _process(_delta):
@@ -61,8 +58,15 @@ func _process(_delta):
 				dir.x = 0
 		
 		if dir != previous_direction:
-			rpc_id(1, "_move", dir)
+			rset_unreliable_id(1, "new_direction", dir)
 			previous_direction = dir
+		
+		$SpringArm.rotation_degrees = $SpringArm.rotation_degrees.linear_interpolate(Vector3(target_rot.x, 0, 0), 0.5)
+		rotation_degrees.y = target_rot.y
+		
+		if new_rotation_speed != Vector3.ZERO:
+			rset_unreliable_id(1, "new_rotation_speed", new_rotation_speed)
+			new_rotation_speed = Vector3.ZERO
 	
 	transform.origin = transform.origin.linear_interpolate(target_pos, 0.05)
 	pass
@@ -91,7 +95,4 @@ puppet func _update(new_armor, new_energy, new_score):
 	get_node("HUD").get_node("Armor").value = new_armor
 	get_node("HUD").get_node("Energy").value = new_energy
 	get_node("HUD").get_node("Score").text = str(new_score)
-	pass
-
-puppet func _update_aim(new_vertical_aim : float):
 	pass
