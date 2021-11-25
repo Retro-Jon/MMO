@@ -1,0 +1,6 @@
+{
+    "S Lasers" : {"damage" : 1, "energy_cost" : 1},
+    "M Lasers" : {"damage" : 3, "energy_cost" : 2},
+    "L Lasers" : {"damage" : 5, "energy_cost" : 3},
+    "Shock Wave" : {"damage" : 10, "energy_cost" : 8}
+}

@@ -1,0 +1,4 @@
+{
+    "M1" : {"weapon1" : "S Lasers", "weapon2" : "Shock Wave", "ability1" : "", "ability2" : "", "max_armor" : 10, "max_energy" : 10, "aim_limit" : 30},
+    "B-Alpha Striker" : {"weapon1" : "S Lasers", "weapon2" : "L Lasers", "ability1" : "", "ability2" : "", "max_armor" : 5, "max_energy" : 10, "aim_limit" : 20}
+}
