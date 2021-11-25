@@ -36,7 +36,7 @@ remote func RequestPlayerSpawn(player_id : int, mech : String):
 func _peer_disconnected(id):
 	if $Players.has_node(str(id)):
 		$Players.get_node(str(id)).queue_free()
-		Scores.erase(id)
+		var _s = Scores.erase(id)
 	rpc("RemovePlayer", id)
 	pass
 

@@ -3,9 +3,10 @@ class_name Player
 
 var mech : String = "M1"
 var speed : float = 5
-var new_direction : Vector3 = Vector3(0, 0, 0)
+remote var new_direction : Vector3 = Vector3(0, 0, 0)
 onready var previous_position : Vector3 = transform.origin
 onready var previous_rotation : Vector3 = rotation_degrees
+remote var new_rotation_speed : Vector3 = Vector3(0, 0, 0)
 var vel : Vector3 = Vector3(0, 0, 0)
 
 var velocity = Vector3.ZERO
@@ -38,26 +39,28 @@ func _physics_process(delta):
 		velocity.y -= GamePlay.gravity * delta
 		velocity = move_and_slide(velocity, Vector3.UP)
 		
-		if rotation_degrees != previous_rotation and rotation_degrees.distance_to(previous_rotation) > 1:
-			rpc("_set_rotation", rotation_degrees)
-			previous_rotation = rotation_degrees
+		if new_rotation_speed.y != 0:
+			rotation_degrees.y += new_rotation_speed.y
+			new_rotation_speed.y = 0
+		
+		if (rotation_degrees.y != previous_rotation.y or $Attack.rotation_degrees.x != previous_rotation.x) and (abs(previous_rotation.x - $Attack.rotation_degrees.x) > 0 or abs(previous_rotation.y - rotation_degrees.y) > 1):
+			rset_unreliable("target_rot", Vector3($Attack.rotation_degrees.x, rotation_degrees.y, 0))
+			previous_rotation.y = rotation_degrees.y
+			previous_rotation.x = $Attack.rotation_degrees.x
 		
 		if transform.origin != previous_position and transform.origin.distance_to(previous_position) > 0.5:
-			rpc("_set_position", transform.origin)
+			rset_unreliable("target_pos", transform.origin)
 			previous_position = transform.origin
-	pass
-
-remote func _move(new_dir : Vector3):
-	new_direction = new_dir
-	pass
-
-remote func _turn(new_rotation : float):
-	rotation_degrees.y += new_rotation
-	pass
-
-remote func _vertical_aim(new_aim_vertical : float):
-	$Attack.rotation_degrees.x = new_aim_vertical
-	rpc("_update_aim", new_aim_vertical)
+		
+		if new_rotation_speed.x != 0:
+			$Attack.rotation_degrees.x += new_rotation_speed.x
+			
+			if $Attack.rotation_degrees.x < -ServerData.mech_data[mech]["aim_limit"]:
+				$Attack.rotation_degrees.x = -ServerData.mech_data[mech]["aim_limit"]
+			elif $Attack.rotation_degrees.x > ServerData.mech_data[mech]["aim_limit"]:
+				$Attack.rotation_degrees.x = ServerData.mech_data[mech]["aim_limit"]
+			
+			new_rotation_speed.x = 0
 	pass
 
 remote func _attack(weapon_name : String):
@@ -71,11 +74,11 @@ remote func _attack(weapon_name : String):
 					if target.armor <= 0:
 						score += 1
 						map_node._update_scores()
+		
+		_update_player()
 	
 	if energy < 0:
 		energy = 0
-	
-	_update_player()
 	pass
 
 remote func _request_mech_data(id : int):
