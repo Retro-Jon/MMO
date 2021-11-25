@@ -1,6 +1,6 @@
 extends Node
 
-var PORT : int = 4241
+var PORT : int = 4242
 var IP : String = "192.168.0.47"#"127.0.0.1"
 var peer = NetworkedMultiplayerENet.new()
 
