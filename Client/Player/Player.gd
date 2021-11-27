@@ -4,7 +4,7 @@ export var mech : String = ""
 var mech_data : Dictionary = {}
 var can_strafe : bool = true
 var is_player : bool = false
-var speed : float = 5
+var mech_instance
 
 func _ready():
 	set_process_input(false)
@@ -17,6 +17,12 @@ func _ready():
 	else:
 		$SpringArm/Camera.queue_free()
 	
+	if mech == "M1":
+		mech_instance = ClientData.M1.instance()
+	elif mech == "B-Alpha Striker":
+		mech_instance = ClientData.B_Alpha_Striker.instance()
+	
+	add_child(mech_instance)
 	set_process_input(true)
 	pass
 
@@ -40,6 +46,8 @@ func _input(event):
 			rpc_unreliable_id(1, "_attack", mech_data["weapon1"])
 	pass
 
+puppet var current_direction : Vector3 = Vector3(0, 0, 0)
+
 func _process(_delta):
 	if is_player == true:
 		if Input.is_action_pressed("forward"):
@@ -62,13 +70,35 @@ func _process(_delta):
 			previous_direction = dir
 		
 		$SpringArm.rotation_degrees = $SpringArm.rotation_degrees.linear_interpolate(Vector3(target_rot.x, 0, 0), 0.5)
-		rotation_degrees.y = target_rot.y
 		
 		if new_rotation_speed != Vector3.ZERO:
 			rset_unreliable_id(1, "new_rotation_speed", new_rotation_speed)
 			new_rotation_speed = Vector3.ZERO
 	
+	rotation_degrees.y = target_rot.y
 	transform.origin = transform.origin.linear_interpolate(target_pos, 0.05)
+	
+	if current_direction.z != 0 and current_direction.x != 0:
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Direction/blend_amount", 0.4)
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Boolean/blend_amount", 1)
+	elif current_direction.z != 0:
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Direction/blend_amount", 0)
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Boolean/blend_amount", 1)
+	elif current_direction.x != 0:
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Direction/blend_amount", 1)
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Boolean/blend_amount", 1)
+	else:
+		mech_instance.get_node("AnimationTree").set("parameters/Walk_Boolean/blend_amount", 0)
+	
+	if current_direction.z < 0:
+		mech_instance.get_node("AnimationTree").set("parameters/Z Axis/blend_amount", 1)
+	elif current_direction.z > 0:
+		mech_instance.get_node("AnimationTree").set("parameters/Z Axis/blend_amount", 0)
+	
+	if current_direction.x < 0:
+		mech_instance.get_node("AnimationTree").set("parameters/X Axis/blend_amount", 0)
+	elif current_direction.x > 0:
+		mech_instance.get_node("AnimationTree").set("parameters/X Axis/blend_amount", 1)
 	pass
 
 puppet func _set_position(new_pos : Vector3):

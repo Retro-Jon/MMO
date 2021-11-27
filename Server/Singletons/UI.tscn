@@ -1,0 +1,66 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://Singletons/UI.gd" type="Script" id=1]
+
+[node name="UI" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource( 1 )
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="Stats" type="VBoxContainer" parent="VBoxContainer"]
+margin_right = 1024.0
+margin_bottom = 50.0
+
+[node name="Incomming_Connections" type="Label" parent="VBoxContainer/Stats"]
+margin_right = 1024.0
+margin_bottom = 14.0
+size_flags_horizontal = 3
+size_flags_vertical = 6
+text = "# Incomming Connections:"
+valign = 1
+
+[node name="User_Count" type="Label" parent="VBoxContainer/Stats"]
+margin_top = 18.0
+margin_right = 1024.0
+margin_bottom = 32.0
+size_flags_horizontal = 3
+size_flags_vertical = 6
+text = "# Connected Users:"
+valign = 1
+
+[node name="Map_Count" type="Label" parent="VBoxContainer/Stats"]
+margin_top = 36.0
+margin_right = 1024.0
+margin_bottom = 50.0
+size_flags_horizontal = 3
+size_flags_vertical = 6
+text = "# Active Maps:"
+valign = 1
+
+[node name="Output" type="RichTextLabel" parent="VBoxContainer"]
+margin_top = 54.0
+margin_right = 1024.0
+margin_bottom = 572.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="Input" type="LineEdit" parent="VBoxContainer"]
+margin_top = 576.0
+margin_right = 1024.0
+margin_bottom = 600.0
+
+[node name="Update" type="Timer" parent="."]
+autostart = true

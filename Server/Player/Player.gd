@@ -3,6 +3,7 @@ class_name Player
 
 var mech : String = "M1"
 var speed : float = 5
+var previous_direction : Vector3 = Vector3(0, 0, 0)
 remote var new_direction : Vector3 = Vector3(0, 0, 0)
 onready var previous_position : Vector3 = transform.origin
 onready var previous_rotation : Vector3 = rotation_degrees
@@ -61,6 +62,10 @@ func _physics_process(delta):
 				$Attack.rotation_degrees.x = ServerData.mech_data[mech]["aim_limit"]
 			
 			new_rotation_speed.x = 0
+		
+		if new_direction != previous_direction:
+			rset("current_direction", new_direction)
+			previous_direction = new_direction
 	pass
 
 remote func _attack(weapon_name : String):
