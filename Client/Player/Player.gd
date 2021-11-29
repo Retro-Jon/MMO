@@ -42,8 +42,9 @@ func _input(event):
 			if abs(event.relative.y * Settings.MouseSensitivity) >= Settings.MouseSensitivity:
 				new_rotation_speed.x = (-event.relative.y * Settings.MouseSensitivity)
 		
-		if event.is_action_pressed("Fire_1"):
-			rpc_unreliable_id(1, "_attack", mech_data["weapon1"])
+		if mech_data.size() > 0:
+			if event.is_action_pressed("Fire_1"):
+				rpc_unreliable_id(1, "_attack", mech_data["weapon1"])
 	pass
 
 puppet var current_direction : Vector3 = Vector3(0, 0, 0)

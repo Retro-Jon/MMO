@@ -1,4 +1,5 @@
 extends Node
+class_name Server
 
 var PORT : int = 4242
 var peer = NetworkedMultiplayerENet.new()
@@ -32,4 +33,9 @@ func _peer_connected(id):
 
 func _peer_disconnected(id):
 	print(id, ": disconnected")
+	_kick(id)
+	pass
+
+func _kick(id : int):
+	peer.disconnect_peer(id, true)
 	pass

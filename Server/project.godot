@@ -18,10 +18,16 @@ _global_script_classes=[ {
 "class": "Player",
 "language": "GDScript",
 "path": "res://Player/Player.gd"
+}, {
+"base": "Node",
+"class": "Server",
+"language": "GDScript",
+"path": "res://Server.gd"
 } ]
 _global_script_class_icons={
 "Map": "",
-"Player": ""
+"Player": "",
+"Server": ""
 }
 
 [application]

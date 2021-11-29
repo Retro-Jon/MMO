@@ -21,6 +21,8 @@ remote func PlayerSpawn(player_id : int, mech : String, pos : Vector3):
 	pass
 
 remote func RemovePlayer(id : int):
+	if id == get_tree().get_network_unique_id():
+		queue_free()
 	if $Players.has_node(str(id)):
 		$Players.get_node(str(id)).queue_free()
 

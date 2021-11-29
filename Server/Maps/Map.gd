@@ -40,9 +40,14 @@ func _peer_disconnected(id):
 	rpc("RemovePlayer", id)
 	pass
 
-func _update_scores():
+func _update_scores(target_name : String):
 	for P in $Players.get_children():
 		Scores[int(P.name)] = P.score
+	
+	if $Players.has_node(target_name):
+		$Players.get_node(target_name).queue_free()
+		var _s = Scores.erase(int(target_name))
+		var server = get_parent() as Server
 	
 	rpc("_update_scores", Scores)
 	pass

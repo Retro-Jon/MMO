@@ -78,7 +78,7 @@ remote func _attack(weapon_name : String):
 					target._hit(ServerData.weapon_data[weapon_name]["damage"])
 					if target.armor <= 0:
 						score += 1
-						map_node._update_scores()
+						map_node._update_scores(target.name)
 		
 		_update_player()
 	

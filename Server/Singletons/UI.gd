@@ -22,8 +22,9 @@ func UserInput(input : String):
 	elif args[0] == "kick" or args[0] == "k":
 		if args[1] == "all":
 			for i in get_tree().multiplayer.get_network_connected_peers():
-				pass
-			ServerLog("Not implemented\n")
+				get_parent()._kick(int(i))
+		else:
+			get_parent()._kick(int(args[1]))
 	pass
 
 func ServerLog(msg : String):
